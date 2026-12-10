@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useRef } from "react";
+import Link from "next/link";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { PassageAudioPlayer, PassageAudioHandle } from "@/components/PassageAudioPlayer";
@@ -24,7 +25,10 @@ export default function ListenPage({ params }: { params: Promise<{ lessonId: str
     <div className="min-h-screen flex flex-col">
       <Header />
 
-      <main className="flex-1 flex flex-col items-center justify-center gap-10 px-6 pb-24">
+      <main className="flex-1 px-6 pb-28 pt-8 sm:px-10">
+        <div className="mx-auto max-w-xl">
+          <Link href="/listen" className="interactive text-sm text-muted inline-block mb-8">← Your listening library</Link>
+          <div className="rounded-2xl border bg-surface p-6 sm:p-8 flex flex-col items-center gap-10">
         <div className="text-center">
           <p className="font-arabic text-3xl mb-1">{lesson.title.arabic}</p>
           <p className="text-sm" style={{ color: "var(--muted)" }}>
@@ -37,6 +41,8 @@ export default function ListenPage({ params }: { params: Promise<{ lessonId: str
         </div>
 
         <SentenceQuickSelect audioRef={audioRef} sentences={lesson.sentences} />
+          </div>
+        </div>
       </main>
 
       <BottomNav />
