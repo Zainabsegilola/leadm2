@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Header } from "./Header";
 import { BottomNav } from "./BottomNav";
-import { Heatmap } from "./Heatmap";
 import { fiAlAsalShifa as sample } from "@/data/lessons/fi-al-asal-shifa";
 import { getLessonProgress } from "@/lib/storage";
 
@@ -94,7 +93,6 @@ export function ResourceLibrary() {
             </article>)}
           </div>}
           {preview && <section className="rounded-2xl border bg-surface p-6 mt-8" aria-label="Sentence preview"><div className="flex items-center justify-between gap-4 mb-4"><h2 className="text-lg" dir="auto">{preview.title}</h2><button className="text-sm text-muted interactive" onClick={() => setPreview(null)}>Close preview</button></div><p className="text-sm text-muted mb-6">Sentence preview · Audio, translations and word glosses are available in the prepared sample lesson.</p><ol className="divide-y">{preview.sentences.map((s, i) => <li key={i} className="py-4"><span className="text-xs text-muted">Sentence {i + 1}</span><p dir="rtl" lang="ar" className="font-arabic text-2xl leading-loose mt-2">{s}</p></li>)}</ol></section>}
-          <div className="mt-12 flex justify-center"><Heatmap /></div>
         </div>
       </main>
       <BottomNav />
