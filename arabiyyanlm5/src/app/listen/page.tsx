@@ -11,7 +11,6 @@ export default function ListeningLibrary() {
       <Header />
       <main className="flex-1 px-6 pb-28 pt-8 sm:px-10">
         <div className="mx-auto max-w-3xl">
-          <p className="text-xs uppercase tracking-[0.2em] text-emerald-glow mb-3">Make Arabic familiar</p>
           <h1 className="text-3xl font-semibold mb-3">Listen</h1>
           <p className="text-muted text-sm leading-relaxed mb-10">Build familiarity through repeated listening.</p>
           <div className="flex items-center justify-between mb-4">
