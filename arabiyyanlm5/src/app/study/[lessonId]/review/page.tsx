@@ -153,7 +153,7 @@ export default function ReviewPage({ params }: { params: Promise<{ lessonId: str
               </div>
 
               {current ? (
-                <div className="space-y-8 text-center">
+                <div className="space-y-8 rounded-2xl border-2 border-emerald/40 bg-surface p-6 sm:p-8 text-center shadow-lg">
                   <p className="text-xl">{current.english}</p>
                   <p className="text-sm" style={{ color: "var(--muted)" }}>
                     Say the Arabic out loud before revealing it.
@@ -168,7 +168,7 @@ export default function ReviewPage({ params }: { params: Promise<{ lessonId: str
                         <AudioPlayer key={current.audio.full} src={current.audio.full} loopLabel="this sentence" />
                       </div>
 
-                      <div className="mt-8 flex justify-center gap-3">
+                      <div className="mt-8 flex flex-wrap justify-center gap-3">
                         <GradeButton label="Forgot" onClick={() => grade(current.id, "forgot")} />
                         <GradeButton label="Difficult" onClick={() => grade(current.id, "difficult")} />
                         <GradeButton
