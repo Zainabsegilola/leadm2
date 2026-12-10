@@ -1,0 +1,103 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Header } from "./Header";
+import { BottomNav } from "./BottomNav";
+import { Heatmap } from "./Heatmap";
+import { fiAlAsalShifa as sample } from "@/data/lessons/fi-al-asal-shifa";
+import { getLessonProgress } from "@/lib/storage";
+
+type Resource = { id: string; title: string; sentences: string[]; sample: boolean };
+const KEY = "arabiyyan:resources:v1";
+const sampleText = sample.sentences.map(s => s.arabic).join("\n");
+const normalize = (text: string) => text.normalize("NFKC").replace(/[\u064B-\u065F\u0670\u0640\s،؛؟.!?]/g, "");
+export function splitSentences(text: string): string[] {
+  return text.split(/\r?\n/).flatMap(line => line.match(/[^.!?؟]+(?:[.!?؟]+|$)/g) ?? []).map(s => s.trim()).filter(Boolean);
+}
+
+export function ResourceLibrary() {
+  const [resources, setResources] = useState<Resource[]>([]);
+  const [ready, setReady] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState<Resource | null>(null);
+  const [studied, setStudied] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate browser-only resources after SSR
+      if (Array.isArray(saved)) setResources(saved.filter((r): r is Resource => r && typeof r.id === "string" && typeof r.title === "string" && Array.isArray(r.sentences) && r.sentences.every((s: unknown) => typeof s === "string") && typeof r.sample === "boolean"));
+    } catch { /* A fresh library is safe if stored data is invalid. */ }
+    setStudied(Object.values(getLessonProgress(sample.id, sample.sentences.map(s => s.id)).sentences).filter(s => s.studied).length);
+    setReady(true);
+    return () => { if (timer.current) clearTimeout(timer.current); };
+  }, []);
+
+  function createResource(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const sentences = splitSentences(text);
+    if (!title.trim() || !sentences.length) { setError("Add a title and some Arabic text first."); return; }
+    setError(""); setMessage(""); setBusy(true);
+    const resource: Resource = { id: crypto.randomUUID(), title: title.trim(), sentences, sample: normalize(text) === normalize(sampleText) };
+    timer.current = setTimeout(() => {
+      const next = [...resources, resource];
+      try { localStorage.setItem(KEY, JSON.stringify(next)); }
+      catch { setError("Your browser could not save this resource. Please free some storage and try again."); setBusy(false); return; }
+      setResources(next); setBusy(false); setOpen(false); setTitle(""); setText("");
+      setMessage("Your lesson is ready. Find it in your resources below.");
+    }, 1100);
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <main className="flex-1 px-6 pb-28 pt-8 sm:px-10">
+        <div className="mx-auto max-w-3xl">
+          <p className="text-xs uppercase tracking-[0.2em] text-emerald-glow mb-3">Your Arabic, your learning</p>
+          <div className="flex flex-wrap items-start justify-between gap-6 mb-10">
+            <div><h1 className="text-3xl font-semibold mb-3">Study</h1><p className="text-muted text-sm leading-relaxed">Turn your Arabic resources into guided lessons.</p></div>
+            <button className="interactive rounded-xl bg-emerald-glow text-background px-5 py-3 text-sm font-semibold" onClick={() => { setOpen(!open); setMessage(""); }} aria-expanded={open} aria-controls="add-resource" disabled={busy}>{open ? "Close" : "+ Add resource"}</button>
+          </div>
+          <p role="status" className="text-sm text-emerald-glow mb-5">{message}</p>
+          {open && <section id="add-resource" className="rounded-2xl border bg-surface p-6 mb-10">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-2"><h2 className="text-lg font-medium">Add a resource</h2><button type="button" disabled={busy} className="interactive text-sm text-emerald-glow" onClick={() => { setTitle(sample.title.arabic); setText(sampleText); setError(""); }}>Try a sample ↗</button></div>
+            <p className="text-sm text-muted mb-6">Paste a passage to create a sentence preview. Try the sample for a complete guided lesson with audio and glosses.</p>
+            <form onSubmit={createResource} className="space-y-5">
+              <div><label htmlFor="resource-title" className="block text-sm mb-2">Resource title</label><input id="resource-title" dir="auto" required maxLength={160} value={title} onChange={e => setTitle(e.target.value)} disabled={busy} placeholder="Give your resource a name" className="w-full rounded-xl border bg-background px-4 py-3" /></div>
+              <div><label htmlFor="resource-text" className="block text-sm mb-2">Arabic text</label><textarea id="resource-text" dir="rtl" lang="ar" required maxLength={30000} value={text} onChange={e => setText(e.target.value)} disabled={busy} placeholder="الصق النص العربي هنا…" className="font-arabic w-full min-h-48 rounded-xl border bg-background p-4 text-2xl leading-loose" /><p className="text-xs text-muted mt-2">Separate sentences with punctuation or a new line.</p></div>
+              {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+              <button disabled={busy} className="interactive rounded-xl bg-emerald-glow text-background px-5 py-3 text-sm font-semibold disabled:opacity-60" type="submit">{busy ? "Preparing your lesson…" : "Create lesson"}</button>
+              {busy && <p role="status" className="text-sm text-muted animate-pulse">Organising your passage into sentences…</p>}
+            </form>
+          </section>}
+          <div className="flex items-center justify-between mb-4"><h2 className="font-medium">Your resources</h2><span className="text-xs text-muted">{1 + resources.length} resources</span></div>
+          {!ready ? <p className="text-muted text-sm">Loading your resources…</p> : <div className="grid gap-4 sm:grid-cols-2">
+            <Link href={`/study/${sample.id}`} className="resource-card rounded-2xl border bg-surface p-6 block">
+              <span className="text-xs text-emerald-glow">Guided lesson · Audio included</span>
+              <h3 dir="rtl" lang="ar" className="font-arabic text-3xl leading-relaxed mt-5 mb-1">{sample.title.arabic}</h3><p className="text-sm text-muted mb-6">{sample.title.english}</p>
+              <p className="text-xs text-muted mb-3">4 sentences · {studied}/4 studied</p><div className="h-1 rounded-full bg-hairline overflow-hidden mb-5"><div className="h-full bg-emerald-glow" style={{ width: `${studied / 4 * 100}%` }} /></div>
+              <span className="text-sm text-emerald-glow">{studied ? "Continue studying" : "Start studying"} →</span>
+            </Link>
+            {resources.map(r => <article key={r.id} className="resource-card rounded-2xl border bg-surface p-6 flex flex-col">
+              <span className="text-xs text-emerald-glow">{r.sample ? "Guided lesson · Audio included" : "Sentence preview"}</span>
+              <h3 dir="auto" className="text-xl leading-relaxed mt-5 mb-2 break-words">{r.title}</h3><p className="font-arabic text-xl text-muted leading-relaxed line-clamp-2 mb-6">{r.sentences[0]}</p>
+              <p className="text-xs text-muted mt-auto mb-5">{r.sample ? sample.sentences.length : r.sentences.length} sentences · Saved on this device</p>
+              {r.sample ? <Link href={`/study/${sample.id}`} className="text-sm text-emerald-glow">Start studying →</Link> : <button onClick={() => setPreview(r)} className="text-sm text-emerald-glow text-left">View sentences →</button>}
+            </article>)}
+          </div>}
+          {preview && <section className="rounded-2xl border bg-surface p-6 mt-8" aria-label="Sentence preview"><div className="flex items-center justify-between gap-4 mb-4"><h2 className="text-lg" dir="auto">{preview.title}</h2><button className="text-sm text-muted interactive" onClick={() => setPreview(null)}>Close preview</button></div><p className="text-sm text-muted mb-6">Sentence preview · Audio, translations and word glosses are available in the prepared sample lesson.</p><ol className="divide-y">{preview.sentences.map((s, i) => <li key={i} className="py-4"><span className="text-xs text-muted">Sentence {i + 1}</span><p dir="rtl" lang="ar" className="font-arabic text-2xl leading-loose mt-2">{s}</p></li>)}</ol></section>}
+          <div className="mt-12 flex justify-center"><Heatmap /></div>
+        </div>
+      </main>
+      <BottomNav />
+    </div>
+  );
+}

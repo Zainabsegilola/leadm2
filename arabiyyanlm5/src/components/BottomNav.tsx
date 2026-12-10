@@ -7,7 +7,7 @@ const DEFAULT_LESSON = "fi-al-asal-shifa";
 
 export function BottomNav() {
   const pathname = usePathname();
-  const isStudy = pathname?.startsWith("/study");
+  const isStudy = pathname === "/" || pathname?.startsWith("/study");
   const isListen = pathname?.startsWith("/listen");
 
   const itemStyle = (active?: boolean) => ({
@@ -21,7 +21,7 @@ export function BottomNav() {
     >
       <div className="mx-auto flex max-w-md items-center justify-center gap-16 py-4">
         <Link
-          href={`/study/${DEFAULT_LESSON}`}
+          href="/study"
           className="interactive hover-emerald flex flex-col items-center gap-1 text-xs"
           style={itemStyle(isStudy)}
         >

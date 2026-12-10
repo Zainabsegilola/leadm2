@@ -143,3 +143,7 @@ body {
   box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--emerald);
   border-radius: 6px;
 }
+
+.resource-card { transition: border-color 180ms ease, transform 180ms ease; }
+.resource-card:hover { border-color: var(--emerald); transform: translateY(-2px); }
+button:disabled { cursor: wait; }
