@@ -47,6 +47,7 @@ export default function LessonPathPage({ params }: { params: Promise<{ lessonId:
 
       <main className="flex-1 px-6 pb-28 sm:px-10">
         <div className="mx-auto max-w-md">
+          <Link href="/study" className="interactive text-sm text-muted mb-6 inline-block">← Your resources</Link>
           <div className="mb-10">
             <p className="font-arabic text-2xl mb-1">{lesson.title.arabic}</p>
             <p className="text-sm mb-4" style={{ color: "var(--muted)" }}>
