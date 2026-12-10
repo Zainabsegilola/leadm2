@@ -54,9 +54,6 @@ export function Heatmap() {
           </div>
         ))}
       </div>
-      <p className="text-[11px]" style={{ color: "var(--muted-dim)" }}>
-        You&rsquo;ve been coming back.
-      </p>
     </div>
   );
 }
