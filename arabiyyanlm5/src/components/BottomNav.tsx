@@ -7,7 +7,7 @@ const DEFAULT_LESSON = "fi-al-asal-shifa";
 
 export function BottomNav() {
   const pathname = usePathname();
-  const isStudy = pathname === "/" || pathname?.startsWith("/study");
+  const isStudy = pathname?.startsWith("/study");
   const isListen = pathname?.startsWith("/listen");
 
   const itemStyle = (active?: boolean) => ({
