@@ -17,7 +17,7 @@ export function BottomNav() {
       className="fixed bottom-0 left-0 right-0 border-t"
       style={{ borderColor: "var(--hairline)", background: "var(--background)" }}
     >
-      <div className="mx-auto flex max-w-md items-center justify-center gap-16 py-4">
+      <div className="mx-auto flex max-w-md items-center justify-center gap-12 py-4">
         <Link
           href="/study"
           className="interactive hover-emerald flex flex-col items-center gap-1 text-xs"
@@ -40,6 +40,10 @@ export function BottomNav() {
             <path d="M4 13v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2Z" />
           </svg>
           Listen
+        </Link>
+        <Link href="/progress" className="interactive hover-emerald flex flex-col items-center gap-1 text-xs" style={itemStyle(pathname?.startsWith("/progress"))}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 20V11m7 9V5m7 15v-7" strokeLinecap="round" /><path d="m4 6 5-3 6 5 5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Progress
         </Link>
       </div>
     </nav>
