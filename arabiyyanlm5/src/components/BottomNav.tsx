@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const DEFAULT_LESSON = "fi-al-asal-shifa";
-
 export function BottomNav() {
   const pathname = usePathname();
   const isStudy = pathname?.startsWith("/study");
@@ -32,7 +30,7 @@ export function BottomNav() {
           Study
         </Link>
         <Link
-          href={`/listen/${DEFAULT_LESSON}`}
+          href="/listen"
           className="interactive hover-emerald flex flex-col items-center gap-1 text-xs"
           style={itemStyle(isListen)}
         >
